@@ -1,0 +1,85 @@
+package com.employee.punch.ui.components
+
+import android.view.ViewGroup
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.employee.punch.ui.theme.ChartBlue
+import com.employee.punch.ui.theme.ChartGreen
+import com.employee.punch.ui.theme.ChartRed
+import com.employee.punch.ui.theme.ChartYellow
+import com.github.mikephil.charting.charts.PieChart
+import com.github.mikephil.charting.data.PieData
+import com.github.mikephil.charting.data.PieDataSet
+import com.github.mikephil.charting.data.PieEntry
+import android.graphics.Color as AndroidColor
+
+@Composable
+fun DonutChartReal(
+    values: List<Float>,
+    labels: List<String>? = null,
+    modifier: Modifier = Modifier
+) {
+    val ctx = LocalContext.current
+
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val maxDimDp = minOf(maxWidth, 400.dp)
+        val sizePxDp = maxDimDp
+
+        AndroidView(
+            modifier = Modifier.size(sizePxDp),
+            factory = { context ->
+                PieChart(context).apply {
+                    layoutParams = ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                    )
+                    description.isEnabled = false
+                    setUsePercentValues(false)
+                    isDrawHoleEnabled = true
+                    holeRadius = 70f
+                    setHoleColor(AndroidColor.TRANSPARENT)
+                    setEntryLabelColor(AndroidColor.BLACK)
+                    setEntryLabelTextSize(12f)
+                    setDrawEntryLabels(false)
+                    setDrawCenterText(true)
+                    setCenterTextSize(14f)
+                    setCenterTextColor(AndroidColor.DKGRAY)
+                    legend.isEnabled = false
+                    setTouchEnabled(false)
+                }
+            },
+            update = { chart ->
+                val entries = ArrayList<PieEntry>()
+                for (i in values.indices) {
+                    entries.add(PieEntry(values[i], labels?.getOrNull(i) ?: ""))
+                }
+                val colorInts = intArrayOf(
+                    ChartBlue.toArgb(),
+                    ChartGreen.toArgb(),
+                    ChartYellow.toArgb(),
+                    ChartRed.toArgb()
+                )
+                val dataSet = PieDataSet(entries, "").apply {
+                    colors = List(entries.size) { idx -> colorInts[idx % colorInts.size] }
+                    sliceSpace = 2f
+                    selectionShift = 6f
+                    valueTextSize = 12f
+                    valueTextColor = AndroidColor.WHITE
+                }
+                chart.data = PieData(dataSet)
+                val total = values.sum().toInt()
+                chart.centerText = "Total\n$total"
+                chart.invalidate()
+            }
+        )
+    }
+}
+
